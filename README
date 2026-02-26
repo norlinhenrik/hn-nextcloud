@@ -1,0 +1,42 @@
+Forklaring:
+
+.env‑filen setter domenenavn, HTTPS‑aktivering og admin‑bruker.
+
+Nextcloud AIO vil automatisk opprette Let's Encrypt-sertifikat basert på NEXTCLOUD_DOMAIN.
+
+Persistente volumer (db, apps, data) er allerede mappet i Docker Compose‑konfigurasjonen.
+
+
+Terraform:
+
+cd terraform
+terraform init
+terraform apply
+
+
+Oppdater Ansible hosts.ini med IP fra Terraform-output:
+
+terraform output nextcloud_ip
+
+
+Ansible:
+
+cd ansible
+ansible-playbook -i hosts.ini playbook.yml
+
+Når playbooken er ferdig, er Nextcloud AIO kjørende med Docker, persistent data og brannmur-porter 80/443 åpne.
+
+Gå til http://<IP> eller https://<IP> og fullfør initial Nextcloud-konfigurasjon.
+
+
+✅ Resultat:
+
+Full produksjonsklar Nextcloud AIO
+
+Persistente volumer (db, apps, data)
+
+Docker/Docker Compose kjører containerne
+
+Brannmur konfigurert
+
+Lett å replikere: bare kjør Terraform + Ansible igjen for flere instanser

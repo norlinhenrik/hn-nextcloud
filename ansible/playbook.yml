@@ -1,0 +1,70 @@
+- name: Deploy Nextcloud AIO with HTTPS
+  hosts: nextcloud
+  become: yes
+  vars:
+    nextcloud_path: /home/ubuntu/nextcloud
+    docker_compose_url: https://raw.githubusercontent.com/nextcloud/all-in-one/master/docker-compose.yml
+    nextcloud_domain: "{{ domain_name }}"  # Fra vars
+
+  tasks:
+    - name: Update apt and install packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+        name:
+          - docker.io
+          - docker-compose
+          - curl
+          - git
+          - ufw
+        state: present
+
+    - name: Configure UFW for HTTP/HTTPS
+      ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - 80
+        - 443
+    - ufw:
+        state: enabled
+        enabled: yes
+
+    - name: Create Nextcloud directories
+      file:
+        path: "{{ nextcloud_path }}/{{ item }}"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+      loop:
+        - db
+        - apps
+        - data
+
+    - name: Download docker-compose.yaml
+      get_url:
+        url: "{{ docker_compose_url }}"
+        dest: "{{ nextcloud_path }}/docker-compose.yml"
+        mode: '0644'
+
+    - name: Create .env for Nextcloud AIO
+      copy:
+        dest: "{{ nextcloud_path }}/.env"
+        content: |
+          NEXTCLOUD_DOMAIN={{ nextcloud_domain }}
+          NEXTCLOUD_HTTPS=1
+          NEXTCLOUD_ADMIN_USER=admin
+          NEXTCLOUD_ADMIN_PASSWORD=SuperSikkerPassord123
+          NEXTCLOUD_DATA_DIR=/data
+      mode: '0600'
+
+    - name: Start Nextcloud containers
+      command: docker-compose up -d
+      args:
+        chdir: "{{ nextcloud_path }}"
+
+    - name: Wait for Nextcloud AIO to start
+      pause:
+        seconds: 30
