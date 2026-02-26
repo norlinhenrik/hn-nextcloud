@@ -1,0 +1,29 @@
+# Terraform state files (kan inneholde sensitive data)
+*.tfstate
+*.tfstate.backup
+
+# Terraform override og plan filer
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfplan
+
+# Sensitive variable filer
+variables.tf
+*.tfvars
+*.tfvars.json
+
+# Crash log files
+crash.log
+
+# CLI configuration
+.terraform/
+
+# Ansible sensitive files
+ansible/hosts.ini
+ansible/.vault_pass.txt
+
+# OS/system files
+.DS_Store
+Thumbs.db
